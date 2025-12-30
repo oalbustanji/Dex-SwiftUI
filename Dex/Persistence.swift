@@ -16,6 +16,17 @@ struct PersistenceController {
         let viewContext = result.container.viewContext
 
             let newPokemon = Pokemon(context: viewContext)
+        newPokemon.id = 1
+        newPokemon.name = "m"
+        newPokemon.attack = 30
+        newPokemon.defense = 30
+        newPokemon.hp = 30
+        newPokemon.specialAttack = 30
+        newPokemon.specialDefense = 30
+        newPokemon.speed = 30
+        newPokemon.shiny = URL(string: "https://pokeapi.co/api/v2/stat/1/")
+        newPokemon.sprite = URL(string: "https://pokeapi.co/api/v2/stat/1/")
+        newPokemon.types = ["d","d"]
         do {
             try viewContext.save()
         } catch {

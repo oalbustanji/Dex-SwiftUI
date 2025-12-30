@@ -15,29 +15,84 @@ struct ContentView: View {
         sortDescriptors: [NSSortDescriptor(keyPath: \Pokemon.id, ascending: true)],
         animation: .default)
     private var pokedex: FetchedResults<Pokemon>
-    
+    private var fetcher = FetchService()
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 ForEach(pokedex) { pokemon in
-                    NavigationLink {
-                        Text(pokemon.name ?? "no name")
-                    } label: {
-                        Text(pokemon.name ?? "no name")
+                    NavigationLink (value: pokemon){
+                        AsyncImage(url: pokemon.sprite) { image in
+                            image
+                                .resizable()
+                                .scaledToFit()
+                        }placeholder: {
+                            ProgressView()
+                        }
+                        .frame(width: 100, height: 100)
+                        VStack {
+                            Text(pokemon.name!.capitalized)
+                                .fontWeight(.bold)
+                            HStack {
+                                ForEach(pokemon.types!, id: \.self) { type in
+                                    Text(type.capitalized)
+                                        .foregroundStyle(.black)
+                                        .font(.subheadline)
+                                        .fontWeight(.semibold)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 6)
+                                        .background( Color(type.capitalized))
+                                        .clipShape(.capsule)
+                                }
+                            }
+                        }
                     }
                 }
                 
             }
+            .navigationTitle("Pokedex")
+            .navigationDestination(for: Pokemon.self, destination: { pokemon in
+                Text(pokemon.name ?? "no name")
+            })
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     EditButton()
                 }
                 ToolbarItem {
                     Button ("Add Item", systemImage: "plus"){
-                       
+                        getPokemon()
                     }
                 }
             }
+        }
+    }
+    func getPokemon()  {
+        Task {
+            
+            for id in 1..<152 {
+                do {
+                    
+                    let fetchedPokemon =  try await fetcher.fetchPokemon(id)
+                    let newPokemon = Pokemon(context: viewContext)
+                    newPokemon.id = fetchedPokemon.id
+                    newPokemon.name = fetchedPokemon.name
+                    newPokemon.attack = fetchedPokemon.attack
+                    newPokemon.defense = fetchedPokemon.defense
+                    newPokemon.hp = fetchedPokemon.hp
+                    newPokemon.specialAttack = fetchedPokemon.specialAttack
+                    newPokemon.specialDefense = fetchedPokemon.specialDefense
+                    newPokemon.speed = fetchedPokemon.speed
+                    newPokemon.shiny = fetchedPokemon.shiny
+                    newPokemon.sprite = fetchedPokemon.sprite
+                    newPokemon.types = fetchedPokemon.types
+                    try viewContext.save()
+                } catch {
+                    print("Failed to fetch or save Pokemon: \(error)")
+                }
+            }
+                
+                
+                
+          
         }
     }
 }
@@ -47,3 +102,4 @@ struct ContentView: View {
 #Preview {
     ContentView().environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
 }
+
