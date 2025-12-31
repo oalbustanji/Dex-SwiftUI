@@ -15,23 +15,24 @@ struct ContentView: View {
     @State private var searchText = ""
     @State private var filterByFavorite = false
     
-    private var dynamicPredicate: NSPredicate {
-        var predicate: [NSPredicate] = []
-        
-        if !searchText.isEmpty {
-            predicate.append(NSPredicate(format: "name contains[c] %@", searchText))
+    private var dynamicPredicate: Predicate<Pokemon> {
+        #Predicate <Pokemon> { pokemon in
+            if filterByFavorite && !searchText.isEmpty {
+                pokemon.favorite && pokemon.name.localizedStandardContains(searchText)
+            } else if filterByFavorite{
+                pokemon.favorite
+            }else if !searchText.isEmpty {
+                pokemon.name.localizedStandardContains(searchText)
+            }else{
+                true
+            }
         }
-        if filterByFavorite {
-            predicate.append(NSPredicate(format: "favorite == %d", true))
-        }
-        return NSCompoundPredicate(andPredicateWithSubpredicates: predicate)
-        
     }
     private var fetcher = FetchService()
     var body: some View {
         NavigationStack {
             List {
-                ForEach(pokedex) { pokemon in
+                ForEach((try? pokedex.filter(dynamicPredicate) ) ?? pokedex) { pokemon in
                     NavigationLink (value: pokemon){
                         if pokemon.sprite == nil{
                             AsyncImage(url: pokemon.spriteURL) { image in
@@ -92,12 +93,14 @@ struct ContentView: View {
             .navigationTitle("Pokedex")
             .searchable(text: $searchText, prompt: "Find a Pokemon")
             .autocorrectionDisabled()
-            
+            .animation(.default, value: searchText)
             .toolbar {
-               
                 ToolbarItem {
                     Button {
-                        filterByFavorite.toggle()
+                        withAnimation {
+                            filterByFavorite.toggle()
+                        }
+                        
                     } label: {
                         Label("", systemImage: filterByFavorite ? "star.fill" : "star")
                     }
