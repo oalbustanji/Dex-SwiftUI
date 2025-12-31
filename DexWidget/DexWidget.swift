@@ -7,15 +7,28 @@
 
 import WidgetKit
 import SwiftUI
+import CoreData
 
 struct Provider: TimelineProvider {
+    var randomPokemon: Pokemon {
+        var results: [Pokemon] = []
+        let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
+        do {
+            results = try PersistenceController.shared.container.viewContext.fetch(request)
+        } catch {
+            print("Failed to fetch: \(error)")
+        }
+        if let randomPokemon = results.randomElement(){
+            return randomPokemon
+        }
+        return PersistenceController.previewPokemon
+    }
     func placeholder(in context: Context) -> SimpleEntry {
-        SimpleEntry(date: Date(), emoji: "😀")
+        SimpleEntry.placeHolder
     }
 
     func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> ()) {
-        let entry = SimpleEntry(date: Date(), emoji: "😀")
-        completion(entry)
+        let entry = SimpleEntry.placeHolder
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> ()) {
@@ -24,8 +37,9 @@ struct Provider: TimelineProvider {
         // Generate a timeline consisting of five entries an hour apart, starting from the current date.
         let currentDate = Date()
         for hourOffset in 0 ..< 5 {
-            let entryDate = Calendar.current.date(byAdding: .hour, value: hourOffset, to: currentDate)!
-            let entry = SimpleEntry(date: entryDate, emoji: "😀")
+            let entryDate = Calendar.current.date(byAdding: .second, value: hourOffset, to: currentDate)!
+            let entryPokemon = randomPokemon
+            let entry = SimpleEntry(date: entryDate, name: entryPokemon.name!, types: entryPokemon.types!, sprite: entryPokemon.spriteImage)
             entries.append(entry)
         }
 
@@ -40,20 +54,55 @@ struct Provider: TimelineProvider {
 
 struct SimpleEntry: TimelineEntry {
     let date: Date
-    let emoji: String
+    let name: String
+    let types: [String]
+    let sprite: Image
+     
+    static var placeHolder: SimpleEntry {
+        SimpleEntry(date: .now, name: "bulbasaur", types: ["grass","poison"], sprite: Image(.bulbasaur))
+    }
+    static var placeHolder2: SimpleEntry {
+        SimpleEntry(date: .now, name: "mew", types: ["psychic"], sprite: Image(.mew))
+    }
 }
 
 struct DexWidgetEntryView : View {
     var entry: Provider.Entry
-
-    var body: some View {
-        VStack {
-            Text("Time:")
-            Text(entry.date, style: .time)
-
-            Text("Emoji:")
-            Text(entry.emoji)
+    @Environment(\.widgetFamily) var widgetSize
+    
+    var pokemonImage: some View {
+        entry.sprite.interpolation(.none)
+            .resizable()
+            .scaledToFit()
+            .shadow(color: .black, radius: 6 )
+    }
+    var typesView: some View {
+        ForEach(entry.types, id: \.self) { type in
+            Text(type.capitalized)
+                .font(.subheadline)
+                .fontWeight(.semibold)
+                .foregroundStyle(.black)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 4)
+                .background(Color(type.capitalized))
+                .clipShape(Capsule())
+                .shadow(radius: 3)
+                
         }
+    }
+    var body: some View {
+        switch widgetSize {
+        case .systemMedium:
+            pokemonImage
+        case .systemLarge:
+            pokemonImage
+        default:
+            pokemonImage
+        }
+        
+            
+            
+        
     }
 }
 
@@ -64,7 +113,7 @@ struct DexWidget: Widget {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
             if #available(iOS 17.0, *) {
                 DexWidgetEntryView(entry: entry)
-                    .containerBackground(.fill.tertiary, for: .widget)
+                    .containerBackground(Color(entry.types[0].capitalized), for: .widget)
             } else {
                 DexWidgetEntryView(entry: entry)
                     .padding()
@@ -79,6 +128,18 @@ struct DexWidget: Widget {
 #Preview(as: .systemSmall) {
     DexWidget()
 } timeline: {
-    SimpleEntry(date: .now, emoji: "😀")
-    SimpleEntry(date: .now, emoji: "🤩")
+    SimpleEntry.placeHolder
+    SimpleEntry.placeHolder2
+}
+#Preview(as: .systemMedium) {
+    DexWidget()
+} timeline: {
+    SimpleEntry.placeHolder
+    SimpleEntry.placeHolder2
+}
+#Preview(as: .systemLarge) {
+    DexWidget()
+} timeline: {
+    SimpleEntry.placeHolder
+    SimpleEntry.placeHolder2
 }
