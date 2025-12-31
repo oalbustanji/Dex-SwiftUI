@@ -19,16 +19,25 @@ struct PokemonDetail: View {
                     .resizable()
                     .scaledToFit()
                     .shadow(color: .black, radius:6)
-                AsyncImage(url: showShiny ? pokemon.shinyURL : pokemon.spriteURL ) { image in
-                    image
-                        .interpolation(.none)
+                if pokemon.shiny == nil || pokemon.sprite == nil {
+                    AsyncImage(url: showShiny ? pokemon.shinyURL : pokemon.spriteURL ) { image in
+                        image
+                            .interpolation(.none)
+                            .resizable()
+                            .scaledToFit()
+                            .padding(.top, 50)
+                            .shadow(color: .black, radius: 6)
+                        
+                    } placeholder: {
+                        ProgressView()
+                    }
+                }else{
+                    (showShiny ? pokemon.shinyImage : pokemon.spriteImage)
+                        .interpolation( .none)
                         .resizable()
                         .scaledToFit()
                         .padding(.top, 50)
-                        .shadow(color: .black, radius: 6)
-                
-                } placeholder: {
-                    ProgressView()
+                        .shadow(color: .black,radius: 6)
                 }
             }
             HStack {

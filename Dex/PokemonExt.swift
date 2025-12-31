@@ -7,6 +7,18 @@
 import SwiftUI
 
 extension Pokemon {
+    var spriteImage: Image {
+        if let data = sprite, let uiImage = UIImage(data: data) {
+            return Image(uiImage: uiImage)
+        }
+        return Image(.bulbasaur)
+    }
+    var shinyImage: Image {
+        if let data = shiny, let uiImage = UIImage(data: data) {
+            return Image(uiImage: uiImage)
+        }
+        return Image(.shinybulbasaur)
+    }
     var background: ImageResource {
         switch types![0] {
         case "rock", "ground", "steel", "fighting", "ghost", "dark", "psychic":
