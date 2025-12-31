@@ -68,11 +68,23 @@ struct ContentView: View {
                             }
                         }
                     }
+                    .swipeActions (edge: .leading){
+                        Button(pokemon.favorite ? "Remove from Favorites" : "Add to Favorites" , systemImage: "star") {
+                            pokemon.favorite.toggle()
+                            do {
+                                try viewContext.save()
+                            } catch {
+                                print(error)
+                            }
+                            
+                        }
+                        .tint(pokemon.favorite ? .gray : .yellow)
+                    }
                 }
                 
             }
             .navigationDestination(for: Pokemon.self, destination: { pokemon in
-                Text(pokemon.name ?? "no name")
+                PokemonDetail().environmentObject(pokemon)
             })
             .navigationTitle("Pokedex")
             .searchable(text: $searchText, prompt: "Find a Pokemon")
@@ -84,11 +96,7 @@ struct ContentView: View {
                 pokedex.nsPredicate = dynamicPredicate
             })
             .toolbar {
-                ToolbarItem {
-                    Button ("Add Item", systemImage: "plus"){
-                        getPokemon()
-                    }
-                }
+               
                 ToolbarItem {
                     Button {
                         filterByFavorite.toggle()
@@ -100,6 +108,9 @@ struct ContentView: View {
                 
                 
             }
+        }
+        .task {
+            getPokemon()
         }
     }
     func getPokemon()  {
@@ -121,9 +132,6 @@ struct ContentView: View {
                     newPokemon.shiny = fetchedPokemon.shiny
                     newPokemon.sprite = fetchedPokemon.sprite
                     newPokemon.types = fetchedPokemon.types
-                    if newPokemon.id % 2 == 0 {
-                        newPokemon.favorite = true
-                    }
                     try viewContext.save()
                 } catch {
                     print("Failed to fetch or save Pokemon: \(error)")

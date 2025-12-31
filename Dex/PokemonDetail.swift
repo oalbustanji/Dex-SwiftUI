@@ -1,0 +1,70 @@
+//
+//  PokemonDetail.swift
+//  Dex
+//
+//  Created by Omar Bustanji on 31/12/2025.
+//
+
+import SwiftUI
+import CoreData
+
+struct PokemonDetail: View {
+    @Environment(\.managedObjectContext) private var viewContext
+    @EnvironmentObject private var pokemon: Pokemon
+    var body: some View {
+        ScrollView {
+            ZStack {
+                Image(.normalgrasselectricpoisonfairy)
+                    .resizable()
+                    .scaledToFit()
+                    .shadow(color: .black, radius:6)
+                AsyncImage(url: pokemon.sprite) { image in
+                    image
+                        .interpolation(.none)
+                        .resizable()
+                        .scaledToFit()
+                        .padding(.top, 50)
+                        .shadow(color: .black, radius: 6)
+                
+                } placeholder: {
+                    ProgressView()
+                }
+            }
+            HStack {
+                ForEach(pokemon.types!, id: \.self) { type in
+                    Text(type.capitalized)
+                        .font(.title2)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(.black)
+                        .shadow(color: .white, radius: 1)
+                        .padding(.horizontal)
+                        .padding(.vertical, 7 )
+                        .background(Color(type.capitalized))
+                        .clipShape(.capsule)
+                }
+                Spacer()
+                Button {
+                    pokemon.favorite.toggle()
+                    do {
+                        try viewContext.save()
+                    } catch {
+                        print(error)
+                    }
+                } label: {
+                    Image(systemName: pokemon.favorite ? "star.fill" : "star")
+                        .tint(.yellow)
+                        .font(.largeTitle)
+                }
+            }
+            .padding()
+        }
+        .navigationTitle(pokemon.name!)
+    }
+}
+
+#Preview {
+    NavigationStack{
+        PokemonDetail()
+            .environmentObject(PersistenceController.previewPokemon)
+    }
+}

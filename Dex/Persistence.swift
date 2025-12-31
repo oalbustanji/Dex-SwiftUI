@@ -9,14 +9,21 @@ import CoreData
 
 struct PersistenceController {
     static let shared = PersistenceController()
+    
+    static var previewPokemon: Pokemon{
+        let context = PersistenceController.preview.container.viewContext
+        let fetchRequest: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
+        fetchRequest.fetchLimit = 1
+        let result: [Pokemon] = try! context.fetch(fetchRequest)
+        return result.first!
+    }
 
     @MainActor
     static let preview: PersistenceController = {
         let result = PersistenceController(inMemory: true)
         let viewContext = result.container.viewContext
-
-            let newPokemon = Pokemon(context: viewContext)
-        newPokemon.id = 2
+        let newPokemon = Pokemon(context: viewContext)
+        newPokemon.id = 2 
         newPokemon.name = "ivysaur"
         newPokemon.attack = 30
         newPokemon.defense = 30
