@@ -37,7 +37,7 @@ struct ContentView: View {
             List {
                 ForEach(pokedex) { pokemon in
                     NavigationLink (value: pokemon){
-                        AsyncImage(url: pokemon.sprite) { image in
+                        AsyncImage(url: pokemon.spriteURL) { image in
                             image
                                 .resizable()
                                 .scaledToFit()
@@ -129,18 +129,29 @@ struct ContentView: View {
                     newPokemon.specialAttack = fetchedPokemon.specialAttack
                     newPokemon.specialDefense = fetchedPokemon.specialDefense
                     newPokemon.speed = fetchedPokemon.speed
-                    newPokemon.shiny = fetchedPokemon.shiny
-                    newPokemon.sprite = fetchedPokemon.sprite
+                    newPokemon.shinyURL = fetchedPokemon.shinyURL
+                    newPokemon.spriteURL = fetchedPokemon.spriteURL
                     newPokemon.types = fetchedPokemon.types
                     try viewContext.save()
                 } catch {
                     print("Failed to fetch or save Pokemon: \(error)")
                 }
             }
+            storeSprites()
+        }
+    }
+    func storeSprites() {
+        Task {
+            do {
+                for pokemon in pokedex {
+                    pokemon.sprite = try await URLSession.shared.data(from: pokemon.spriteURL!).0
+                    pokemon.shiny = try await URLSession.shared.data(from: pokemon.shinyURL!).0
+                    print ("sprite stored: \(pokemon.id) - \(pokemon.name ?? "no name")")
+                    try viewContext.save()
+                }
+            }catch {
                 
-                
-                
-          
+            }
         }
     }
 }
