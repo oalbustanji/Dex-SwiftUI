@@ -57,6 +57,10 @@ struct PokemonDetail: View {
                 }
             }
             .padding()
+            Text("Stats")
+                .font(.title)
+                .padding(.bottom, -16)
+            Stats(pokemon: pokemon)
         }
         .navigationTitle(pokemon.name!)
     }
