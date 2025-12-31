@@ -6,11 +6,12 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 
 struct PokemonDetail: View {
-    @Environment(\.managedObjectContext) private var viewContext
-    @EnvironmentObject private var pokemon: Pokemon
+    @Environment(\.modelContext) private var modelContext
+   var pokemon: Pokemon
+    
     @State var showShiny = false
     var body: some View {
         ScrollView {
@@ -41,7 +42,7 @@ struct PokemonDetail: View {
                 }
             }
             HStack {
-                ForEach(pokemon.types!, id: \.self) { type in
+                ForEach(pokemon.types , id: \.self) { type in
                     Text(type.capitalized)
                         .font(.title2)
                         .fontWeight(.semibold)
@@ -56,7 +57,7 @@ struct PokemonDetail: View {
                 Button {
                     pokemon.favorite.toggle()
                     do {
-                        try viewContext.save()
+                        try modelContext.save()
                     } catch {
                         print(error)
                     }
@@ -72,7 +73,7 @@ struct PokemonDetail: View {
                 .padding(.bottom, -16)
             Stats(pokemon: pokemon)
         }
-        .navigationTitle(pokemon.name!)
+        .navigationTitle(pokemon.name)
         .toolbar {
             ToolbarItem (placement: .topBarTrailing) {
                 Button {
@@ -88,7 +89,7 @@ struct PokemonDetail: View {
 
 #Preview {
     NavigationStack{
-        PokemonDetail()
-            .environmentObject(PersistenceController.previewPokemon)
+        PokemonDetail(pokemon: PersistenceController.previewPokemon)
+         
     }
 }

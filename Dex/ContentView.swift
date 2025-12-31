@@ -6,15 +6,11 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 
 struct ContentView: View {
-    @Environment(\.managedObjectContext) private var viewContext
-    
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \Pokemon.id, ascending: true)],
-        animation: .default)
-    private var pokedex: FetchedResults<Pokemon>
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \Pokemon.id, animation: .default) private var pokedex: [Pokemon]
 
     @State private var searchText = ""
     @State private var filterByFavorite = false
@@ -54,7 +50,7 @@ struct ContentView: View {
                         }
                         VStack {
                             HStack{
-                                Text(pokemon.name!.capitalized)
+                                Text(pokemon.name.capitalized)
                                     .fontWeight(.bold)
                                 if pokemon.favorite {
                                     Image(systemName: "star.fill")
@@ -62,7 +58,7 @@ struct ContentView: View {
                                 }
                             }
                             HStack {
-                                ForEach(pokemon.types!, id: \.self) { type in
+                                ForEach(pokemon.types, id: \.self) { type in
                                     Text(type.capitalized)
                                         .foregroundStyle(.black)
                                         .font(.subheadline)
@@ -79,7 +75,7 @@ struct ContentView: View {
                         Button(pokemon.favorite ? "Remove from Favorites" : "Add to Favorites" , systemImage: "star") {
                             pokemon.favorite.toggle()
                             do {
-                                try viewContext.save()
+                                try modelContext.save()
                             } catch {
                                 print(error)
                             }
@@ -91,17 +87,12 @@ struct ContentView: View {
                 
             }
             .navigationDestination(for: Pokemon.self, destination: { pokemon in
-                PokemonDetail().environmentObject(pokemon)
+                PokemonDetail(pokemon: pokemon)
             })
             .navigationTitle("Pokedex")
             .searchable(text: $searchText, prompt: "Find a Pokemon")
             .autocorrectionDisabled()
-            .onChange(of: searchText) { newValue, oldValue in
-                pokedex.nsPredicate = dynamicPredicate
-            }
-            .onChange(of: filterByFavorite, { oldValue, newValue in
-                pokedex.nsPredicate = dynamicPredicate
-            })
+            
             .toolbar {
                
                 ToolbarItem {
@@ -127,19 +118,8 @@ struct ContentView: View {
                 do {
                     
                     let fetchedPokemon =  try await fetcher.fetchPokemon(id)
-                    let newPokemon = Pokemon(context: viewContext)
-                    newPokemon.id = fetchedPokemon.id
-                    newPokemon.name = fetchedPokemon.name
-                    newPokemon.attack = fetchedPokemon.attack
-                    newPokemon.defense = fetchedPokemon.defense
-                    newPokemon.hp = fetchedPokemon.hp
-                    newPokemon.specialAttack = fetchedPokemon.specialAttack
-                    newPokemon.specialDefense = fetchedPokemon.specialDefense
-                    newPokemon.speed = fetchedPokemon.speed
-                    newPokemon.shinyURL = fetchedPokemon.shinyURL
-                    newPokemon.spriteURL = fetchedPokemon.spriteURL
-                    newPokemon.types = fetchedPokemon.types
-                    try viewContext.save()
+                    modelContext.insert(fetchedPokemon)
+                    
                 } catch {
                     print("Failed to fetch or save Pokemon: \(error)")
                 }
@@ -151,10 +131,10 @@ struct ContentView: View {
         Task {
             do {
                 for pokemon in pokedex {
-                    pokemon.sprite = try await URLSession.shared.data(from: pokemon.spriteURL!).0
-                    pokemon.shiny = try await URLSession.shared.data(from: pokemon.shinyURL!).0
-                    print ("sprite stored: \(pokemon.id) - \(pokemon.name ?? "no name")")
-                    try viewContext.save()
+                    pokemon.sprite = try await URLSession.shared.data(from: pokemon.spriteURL).0
+                    pokemon.shiny = try await URLSession.shared.data(from: pokemon.shinyURL).0
+                    print ("sprite stored: \(pokemon.id) - \(pokemon.name)") 
+                    try modelContext.save()
                 }
             }catch {
                 
@@ -166,6 +146,6 @@ struct ContentView: View {
 
 
 #Preview {
-    ContentView().environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+    ContentView().modelContainer(PersistenceController.preview)
 }
 

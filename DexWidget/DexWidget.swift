@@ -1,145 +1,145 @@
+////
+////  DexWidget.swift
+////  DexWidget
+////
+////  Created by Omar Bustanji on 31/12/2025.
+////
 //
-//  DexWidget.swift
-//  DexWidget
+//import WidgetKit
+//import SwiftUI
+//import SwiftData
 //
-//  Created by Omar Bustanji on 31/12/2025.
-//
-
-import WidgetKit
-import SwiftUI
-import CoreData
-
-struct Provider: TimelineProvider {
-    var randomPokemon: Pokemon {
-        var results: [Pokemon] = []
-        let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
-        do {
-            results = try PersistenceController.shared.container.viewContext.fetch(request)
-        } catch {
-            print("Failed to fetch: \(error)")
-        }
-        if let randomPokemon = results.randomElement(){
-            return randomPokemon
-        }
-        return PersistenceController.previewPokemon
-    }
-    func placeholder(in context: Context) -> SimpleEntry {
-        SimpleEntry.placeHolder
-    }
-
-    func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> ()) {
-        let entry = SimpleEntry.placeHolder
-    }
-
-    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> ()) {
-        var entries: [SimpleEntry] = []
-
-        // Generate a timeline consisting of five entries an hour apart, starting from the current date.
-        let currentDate = Date()
-        for hourOffset in 0 ..< 5 {
-            let entryDate = Calendar.current.date(byAdding: .second, value: hourOffset, to: currentDate)!
-            let entryPokemon = randomPokemon
-            let entry = SimpleEntry(date: entryDate, name: entryPokemon.name!, types: entryPokemon.types!, sprite: entryPokemon.spriteImage)
-            entries.append(entry)
-        }
-
-        let timeline = Timeline(entries: entries, policy: .atEnd)
-        completion(timeline)
-    }
-
-//    func relevances() async -> WidgetRelevances<Void> {
-//        // Generate a list containing the contexts this widget is relevant in.
+//struct Provider: TimelineProvider {
+//    var randomPokemon: Pokemon {
+//        var results: [Pokemon] = []
+//        let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
+//        do {
+//            results = try PersistenceController.shared.container.viewContext.fetch(request)
+//        } catch {
+//            print("Failed to fetch: \(error)")
+//        }
+//        if let randomPokemon = results.randomElement(){
+//            return randomPokemon
+//        }
+//        return PersistenceController.previewPokemon
 //    }
-}
-
-struct SimpleEntry: TimelineEntry {
-    let date: Date
-    let name: String
-    let types: [String]
-    let sprite: Image
-     
-    static var placeHolder: SimpleEntry {
-        SimpleEntry(date: .now, name: "bulbasaur", types: ["grass","poison"], sprite: Image(.bulbasaur))
-    }
-    static var placeHolder2: SimpleEntry {
-        SimpleEntry(date: .now, name: "mew", types: ["psychic"], sprite: Image(.mew))
-    }
-}
-
-struct DexWidgetEntryView : View {
-    var entry: Provider.Entry
-    @Environment(\.widgetFamily) var widgetSize
-    
-    var pokemonImage: some View {
-        entry.sprite.interpolation(.none)
-            .resizable()
-            .scaledToFit()
-            .shadow(color: .black, radius: 6 )
-    }
-    var typesView: some View {
-        ForEach(entry.types, id: \.self) { type in
-            Text(type.capitalized)
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .foregroundStyle(.black)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 4)
-                .background(Color(type.capitalized))
-                .clipShape(Capsule())
-                .shadow(radius: 3)
-                
-        }
-    }
-    var body: some View {
-        switch widgetSize {
-        case .systemMedium:
-            pokemonImage
-        case .systemLarge:
-            pokemonImage
-        default:
-            pokemonImage
-        }
-        
-            
-            
-        
-    }
-}
-
-struct DexWidget: Widget {
-    let kind: String = "DexWidget"
-
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
-            if #available(iOS 17.0, *) {
-                DexWidgetEntryView(entry: entry)
-                    .containerBackground(Color(entry.types[0].capitalized), for: .widget)
-            } else {
-                DexWidgetEntryView(entry: entry)
-                    .padding()
-                    .background()
-            }
-        }
-        .configurationDisplayName("My Widget")
-        .description("This is an example widget.")
-    }
-}
-
-#Preview(as: .systemSmall) {
-    DexWidget()
-} timeline: {
-    SimpleEntry.placeHolder
-    SimpleEntry.placeHolder2
-}
-#Preview(as: .systemMedium) {
-    DexWidget()
-} timeline: {
-    SimpleEntry.placeHolder
-    SimpleEntry.placeHolder2
-}
-#Preview(as: .systemLarge) {
-    DexWidget()
-} timeline: {
-    SimpleEntry.placeHolder
-    SimpleEntry.placeHolder2
-}
+//    func placeholder(in context: Context) -> SimpleEntry {
+//        SimpleEntry.placeHolder
+//    }
+//
+//    func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> ()) {
+//        let entry = SimpleEntry.placeHolder
+//    }
+//
+//    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> ()) {
+//        var entries: [SimpleEntry] = []
+//
+//        // Generate a timeline consisting of five entries an hour apart, starting from the current date.
+//        let currentDate = Date()
+//        for hourOffset in 0 ..< 5 {
+//            let entryDate = Calendar.current.date(byAdding: .second, value: hourOffset, to: currentDate)!
+//            let entryPokemon = randomPokemon
+//            let entry = SimpleEntry(date: entryDate, name: entryPokemon.name!, types: entryPokemon.types!, sprite: entryPokemon.spriteImage)
+//            entries.append(entry)
+//        }
+//
+//        let timeline = Timeline(entries: entries, policy: .atEnd)
+//        completion(timeline)
+//    }
+//
+////    func relevances() async -> WidgetRelevances<Void> {
+////        // Generate a list containing the contexts this widget is relevant in.
+////    }
+//}
+//
+//struct SimpleEntry: TimelineEntry {
+//    let date: Date
+//    let name: String
+//    let types: [String]
+//    let sprite: Image
+//     
+//    static var placeHolder: SimpleEntry {
+//        SimpleEntry(date: .now, name: "bulbasaur", types: ["grass","poison"], sprite: Image(.bulbasaur))
+//    }
+//    static var placeHolder2: SimpleEntry {
+//        SimpleEntry(date: .now, name: "mew", types: ["psychic"], sprite: Image(.mew))
+//    }
+//}
+//
+//struct DexWidgetEntryView : View {
+//    var entry: Provider.Entry
+//    @Environment(\.widgetFamily) var widgetSize
+//    
+//    var pokemonImage: some View {
+//        entry.sprite.interpolation(.none)
+//            .resizable()
+//            .scaledToFit()
+//            .shadow(color: .black, radius: 6 )
+//    }
+//    var typesView: some View {
+//        ForEach(entry.types, id: \.self) { type in
+//            Text(type.capitalized)
+//                .font(.subheadline)
+//                .fontWeight(.semibold)
+//                .foregroundStyle(.black)
+//                .padding(.horizontal, 12)
+//                .padding(.vertical, 4)
+//                .background(Color(type.capitalized))
+//                .clipShape(Capsule())
+//                .shadow(radius: 3)
+//                
+//        }
+//    }
+//    var body: some View {
+//        switch widgetSize {
+//        case .systemMedium:
+//            pokemonImage
+//        case .systemLarge:
+//            pokemonImage
+//        default:
+//            pokemonImage
+//        }
+//        
+//            
+//            
+//        
+//    }
+//}
+//
+//struct DexWidget: Widget {
+//    let kind: String = "DexWidget"
+//
+//    var body: some WidgetConfiguration {
+//        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+//            if #available(iOS 17.0, *) {
+//                DexWidgetEntryView(entry: entry)
+//                    .containerBackground(Color(entry.types[0].capitalized), for: .widget)
+//            } else {
+//                DexWidgetEntryView(entry: entry)
+//                    .padding()
+//                    .background()
+//            }
+//        }
+//        .configurationDisplayName("My Widget")
+//        .description("This is an example widget.")
+//    }
+//}
+//
+//#Preview(as: .systemSmall) {
+//    DexWidget()
+//} timeline: {
+//    SimpleEntry.placeHolder
+//    SimpleEntry.placeHolder2
+//}
+//#Preview(as: .systemMedium) {
+//    DexWidget()
+//} timeline: {
+//    SimpleEntry.placeHolder
+//    SimpleEntry.placeHolder2
+//}
+//#Preview(as: .systemLarge) {
+//    DexWidget()
+//} timeline: {
+//    SimpleEntry.placeHolder
+//    SimpleEntry.placeHolder2
+//}

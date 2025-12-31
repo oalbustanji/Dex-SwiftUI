@@ -10,9 +10,9 @@ import Foundation
 import SwiftData
 import SwiftUI
 
-@Model public class Pokemon: Decodable {
-//    #Unique<Pokemon>([\.id])
-    @Attribute(.unique)var id: Int
+@Model public class Pokemon: Decodable, Identifiable {
+    #Unique<Pokemon>([\.id])
+    @Attribute(.unique) public var id: Int
     var name: String
     var types: [String]
     var hp: Int

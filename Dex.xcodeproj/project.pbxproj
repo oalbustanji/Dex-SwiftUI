@@ -10,7 +10,6 @@
 		A24F5A9D2F05B0D3006F5F80 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A24F5A9C2F05B0D3006F5F80 /* WidgetKit.framework */; };
 		A24F5A9F2F05B0D3006F5F80 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A24F5A9E2F05B0D3006F5F80 /* SwiftUI.framework */; };
 		A24F5AAA2F05B0D5006F5F80 /* DexWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A24F5A9A2F05B0D3006F5F80 /* DexWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		A24F5AB82F05C99F006F5F80 /* Pokemon.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24F5AB72F05C99F006F5F80 /* Pokemon.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -42,7 +41,6 @@
 		A24F5A9A2F05B0D3006F5F80 /* DexWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DexWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A24F5A9C2F05B0D3006F5F80 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		A24F5A9E2F05B0D3006F5F80 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
-		A24F5AB72F05C99F006F5F80 /* Pokemon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Pokemon.swift; path = Dex/Pokemon.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -106,7 +104,6 @@
 		A24F5A692F03E015006F5F80 = {
 			isa = PBXGroup;
 			children = (
-				A24F5AB72F05C99F006F5F80 /* Pokemon.swift */,
 				A24F5A742F03E015006F5F80 /* Dex */,
 				A24F5AA02F05B0D3006F5F80 /* DexWidget */,
 				A24F5A9B2F05B0D3006F5F80 /* Frameworks */,
@@ -241,7 +238,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A24F5AB82F05C99F006F5F80 /* Pokemon.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
