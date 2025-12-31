@@ -58,6 +58,7 @@
 			membershipExceptions = (
 				Assets.xcassets,
 				Persistence.swift,
+				Pokemon.swift,
 			);
 			target = A24F5A992F05B0D3006F5F80 /* DexWidgetExtension */;
 		};

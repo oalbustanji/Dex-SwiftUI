@@ -6,16 +6,34 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 
 @main
 struct DexApp: App {
-    let persistenceController = PersistenceController.shared
-
+    
+    var sharedModelContainer: ModelContainer = {
+        
+        let schema = Schema([
+            Pokemon.self
+        ])
+        
+        let config = ModelConfiguration(
+            schema: schema,
+            isStoredInMemoryOnly: false
+        )
+        do {
+            return try ModelContainer(
+                for: schema,
+                configurations: [config]
+            )
+        } catch {
+            fatalError("Failed to create ModelContainer: \(error)")
+        }
+    }()
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                .modelContainer(sharedModelContainer)
         }
     }
 }
